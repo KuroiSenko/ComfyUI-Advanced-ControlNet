@@ -344,6 +344,7 @@ class AnimaVACEAdvanced(ControlNetAdvanced):
             self.cond_hint.to(device=x_noisy.device, dtype=dtype), patch_size
         )
 
+        x_5d = x_5d.to(next(dit.x_embedder.parameters()).dtype)  # bf16 DiT: the embedder needs latents in its own dtype
         x_B_T_H_W_D, rope_emb, extra_pos_emb = dit.prepare_embedded_sequence(x_5d)
 
         timestep = self.model_sampling_current.timestep(t)
