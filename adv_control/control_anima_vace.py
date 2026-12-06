@@ -357,6 +357,9 @@ class AnimaVACEAdvanced(ControlNetAdvanced):
         context = cond.get('crossattn_controlnet', cond['c_crossattn'])
         context = comfy.model_management.cast_to_device(context, x_B_T_H_W_D.device, dtype)
 
+        # The DiT's own forward gives its blocks a model_patch_data slot (comfy/ldm/cosmos/predict2.py);
+        # VACE runs its own blocks before that, so it gives them an empty one: base-model patches
+        # such as Anima LLLite (a regions guide) then find no data of theirs and pass through.
         hints = self.vace(
             control_latent=control_latent,
             x_base_tokens=x_B_T_H_W_D,
@@ -365,7 +368,7 @@ class AnimaVACEAdvanced(ControlNetAdvanced):
             rope_emb=rope_emb,
             adaln_lora=adaln_lora,
             extra_per_block_pos_emb=extra_pos_emb,
-            transformer_options=transformer_options,
+            transformer_options={**transformer_options, "model_patch_data": {}},
         )
 
         hint_mask = self._build_hint_mask(hints)
